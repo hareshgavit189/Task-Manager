@@ -2,9 +2,10 @@ import express from 'express';
 import bodyParser from 'body-parser';
 import mongoose from 'mongoose';
 import cors from 'cors';
-import dotenv from'dotenv';
 import dns from "node:dns";
 import taskRouter from './routes/taskRoute.js';
+import dotenv from'dotenv';
+dotenv.config();
 
 const app = express();
 app.use(bodyParser.json());
@@ -17,8 +18,6 @@ const allowedOrigins = [
 app.use(cors({
     origin: allowedOrigins
 }));
-
-dotenv.config();
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 

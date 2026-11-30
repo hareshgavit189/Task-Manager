@@ -6,7 +6,10 @@ import apiClient from '../axios.config';
 
 const TaskList = () => {
 
+    const [selected, setSelected] = useState("All");
     const [tasks, setTasks] = useState([]);
+    const [pendingTasks, setPendingTasks] = useState([]);
+    const [completedTasks, setCompletedTasks] = useState([]);
 
     const [taskCounter, setTaskCounter] = useState({
         total: 0,
@@ -35,9 +38,13 @@ const TaskList = () => {
 
     const getTasks = async() => {
         try{
+            setSelected("All");
+
             const response = await apiClient.get("/api/tasks");
             const data = response.data;
             setTasks(data.data);
+            setPendingTasks(data.pendingData);
+            setCompletedTasks(data.completedData);
             setTaskCounter({
                 total: response.data.count,
                 completed: data.completedTaskCount,
@@ -69,7 +76,7 @@ const TaskList = () => {
             );
 
             toast.success("Task status updated!");
-            await getTaskCount();
+            await getTasks();
 
         }catch(error){
             toast.error(error.response?.data?.message ||"Failed to update task!");
@@ -89,6 +96,35 @@ const TaskList = () => {
             toast.error(error.response?.data?.message || "Failed to delete task");
            // console.log("Error while deleting task:", error);
         }
+    }
+
+    const handlePendingData = async() => {
+        // try{
+        //  
+
+        //     const response = await apiClient.get("/api/tasks");
+        //     const data = response.data;
+        //     setTasks(data.pendingData);
+            
+        // }catch(error){
+        //     toast.error(error.response?.data?.message || "Error while get all Pending tasks");
+        // }
+        setSelected("Pending");
+        setTasks(pendingTasks);
+    }
+    const handleCompletedData = async() => {
+        // try{
+        //     
+
+        //     const response = await apiClient.get("/api/tasks");
+        //     const data = response.data;
+        //     setTasks(data.completedData);
+            
+        // }catch(error){
+        //     toast.error(error.response?.data?.message || "Error while get all Pending tasks");
+        // }
+        setSelected("Completed");
+        setTasks(completedTasks);
     }
 
   return (
@@ -134,16 +170,49 @@ const TaskList = () => {
                 <div className='flex items-center justify-between mt-6'>
                     <h3 className='text-xl font-bold'>Task List</h3>
                     <div className='text-lg font-bold mx-1 sm:p-1'>
-                        <button className='lg:mx-3 p-2 rounded-xl  hover:bg-slate-300'>All</button>
-                        <button className='lg:mx-3 p-2 rounded-xl  hover:bg-slate-300'>Pending</button>
-                        <button className='lg:mx-3 p-2 rounded-xl  hover:bg-slate-300'>Done</button>
+                        <button 
+                            onClick={getTasks}
+                            className={`lg:mx-3 p-2 rounded-xl transition-colors ${
+                                selected === "All" ? "bg-slate-400 text-black" : "hover:bg-slate-200"
+                            }`}
+                        >
+                            All
+                        </button>
+                        <button 
+                            onClick={handlePendingData}
+                            className={`lg:mx-3 p-2 rounded-xl transition-colors ${
+                                selected === "Pending" ? "bg-slate-400 text-black" : "hover:bg-slate-200"
+                            }`}
+                        >
+                            Pending
+                        </button>
+                        <button 
+                            onClick={handleCompletedData}
+                            className={`lg:mx-3 p-2 rounded-xl transition-colors ${
+                                selected === "Completed" ? "bg-slate-400 text-black" : "hover:bg-slate-200"
+                            }`}
+                        >
+                            Done
+                        </button>
                     </div>
                 </div>
-                {tasks.length === 0 && (
+
+                {selected === "All" && tasks.length === 0 && (
                     <p className="text-center text-gray-500 mt-6">
                         No tasks found. Create your first task!
                     </p>
                 )}
+                {selected === "Pending" && tasks.length === 0 && (
+                    <p className="text-center text-gray-500 mt-6">
+                        No Pending tasks found. Please create a task!
+                    </p>
+                )}
+                {selected === "Completed" && tasks.length === 0 && (
+                    <p className="text-center text-gray-500 mt-6">
+                        No Completed tasks found. Please complete pending tasks!
+                    </p>
+                )}
+
                 <div className='grid sm:grid-cols-1 lg:grid-cols-2 lg:gap-6 gap-4'>
                     {tasks.map((task) => {
                         return(

@@ -8,7 +8,7 @@ import dotenv from'dotenv';
 dotenv.config();
 
 const app = express();
-app.use(bodyParser.json());
+app.use(express.json());
 
 const allowedOrigins = [
     "http://localhost:5173",
@@ -21,17 +21,6 @@ app.use(cors({
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
-mongoose
-    .connect(process.env.MONGO_URL)
-    .then(() => {
-        console.log("DB connected successfully.");
-        app.listen(process.env.PORT, ()=>{
-            console.log(`Server is running on http://localhost:${process.env.PORT}`);
-        })
-    })
-    .catch((error) => console.log("Error for DB connection: ",error));
-
-
 app.use("/api", taskRouter);
 
 app.get("/api/health", (req, res) => {
@@ -41,3 +30,15 @@ app.get("/api/health", (req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+mongoose
+    .connect(process.env.MONGO_URL)
+    .then(() => {
+        console.log("DB connected successfully.");
+        app.listen(process.env.PORT || 8000, ()=>{
+            console.log(`Server is running`);
+        })
+    })
+    .catch((error) => console.log("Error for DB connection: ",error));
+
+

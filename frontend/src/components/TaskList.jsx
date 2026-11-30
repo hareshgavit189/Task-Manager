@@ -4,7 +4,7 @@ import NewTask from './NewTask';
 import apiClient from '../axios.config';
 
 
-const TaskList = ({onTaskUpdate}) => {
+const TaskList = () => {
 
     const [tasks, setTasks] = useState([]);
 

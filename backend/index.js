@@ -8,8 +8,13 @@ import taskRouter from './routes/taskRoute.js';
 
 const app = express();
 app.use(bodyParser.json());
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.FRONTEND_URL
+].filter(Boolean);
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true
 }));
@@ -19,7 +24,7 @@ dotenv.config();
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 mongoose
-    .connect(process.env.MONGO_URL)
+    .connect(process.env.MONGO_URL2)
     .then(() => {
         console.log("DB connected successfully.");
         app.listen(process.env.PORT, ()=>{

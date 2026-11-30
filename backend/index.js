@@ -1,5 +1,4 @@
 import express from 'express';
-import bodyParser from 'body-parser';
 import mongoose from 'mongoose';
 import cors from 'cors';
 import dns from "node:dns";
@@ -9,17 +8,26 @@ dotenv.config();
 
 const app = express();
 app.use(express.json());
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const allowedOrigins = [
-    "http://localhost:5173",
-    process.env.FRONTEND_URL
-].filter(Boolean);
+    'http://localhost:5173',
+    process.env.FRONTEND_URL,
+];
 
 app.use(cors({
-    origin: allowedOrigins
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            console.error('Blocked by CORS:', origin);
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true
 }));
-
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 app.use("/api", taskRouter);
 

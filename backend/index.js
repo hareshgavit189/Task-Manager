@@ -23,7 +23,7 @@ dotenv.config();
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 mongoose
-    .connect(process.env.MONGO_URL2)
+    .connect(process.env.MONGO_URL)
     .then(() => {
         console.log("DB connected successfully.");
         app.listen(process.env.PORT, ()=>{
